@@ -54,7 +54,7 @@
       const bubble = slot.querySelector(".bubble");
       const faqOrbit = slot.querySelector(".faq-orbit");
       const enterSlot = () => {
-        if (!finePointer.matches) return;
+        if (!finePointer.matches || stacked.matches) return;
         hoveredSlot = slot;
         refreshKing();
       };
@@ -70,7 +70,9 @@
       faqOrbit.addEventListener("pointerenter", enterSlot);
       faqOrbit.addEventListener("pointerleave", leaveSlot);
 
-      slot.addEventListener("focusin", () => {
+      slot.addEventListener("focusin", (event) => {
+        // A tap also focuses the link; let the click handler open it instead.
+        if (stacked.matches && !event.target.matches(":focus-visible")) return;
         focusedSlot = slot;
         refreshKing();
       });
@@ -82,12 +84,13 @@
       });
 
       bubble.addEventListener("click", (event) => {
-        if (!touchMode.matches || event.detail === 0) return;
+        if (!(touchMode.matches || stacked.matches) || event.detail === 0) return;
         if (stickySlot === slot) return;
         event.preventDefault();
         stickySlot = slot;
         hoveredSlot = null;
         refreshKing();
+        if (stacked.matches) revealSlot(slot);
       });
 
       attachGlint(bubble);
@@ -101,7 +104,7 @@
       const baseSize = Number.parseFloat(slot.dataset.baseSize);
       if (baseSize) {
         const size = stacked.matches && isKing
-          ? Math.min(218, Math.max(160, field.clientWidth * 0.68))
+          ? Math.min(360, field.clientWidth - 32)
           : baseSize;
         slot.style.setProperty("--size", `${size.toFixed(1)}px`);
       }
@@ -112,6 +115,10 @@
       }
       slot.classList.toggle("is-king", isKing);
     });
+  }
+
+  function revealSlot(slot) {
+    slot.scrollIntoView({ block: "start", behavior: reduceMotion.matches ? "auto" : "smooth" });
   }
 
   function attachGlint(bubble) {
@@ -158,7 +165,7 @@
   }
 
   document.addEventListener("click", (event) => {
-    if (!touchMode.matches) return;
+    if (!(touchMode.matches || stacked.matches)) return;
     if (event.target.closest(".bubble-slot")) return;
     clearKing();
   });
@@ -200,22 +207,20 @@
     refreshKing();
   }
 
+  // Small screens: a scrolling zigzag. Sizes depend on width only, so the layout holds
+  // still when the browser's address bar shows or hides.
   function layoutStacked(width) {
-    const count = slots.length;
-    const gap = 34;
-    const viewportHeight = document.documentElement.clientHeight;
-    const usableHeight = Math.max(320, viewportHeight - 280);
-    let diameter = Math.min(width * 0.7, (usableHeight - gap * (count - 1)) / count, 330);
-    diameter = Math.max(138, diameter);
+    const diameter = Math.max(208, Math.min(290, width * 0.64));
+    const shift = Math.max(0, Math.min((width - diameter) / 2 - 18, diameter * 0.34));
+    const spacing = diameter + 14;
+    const gap = Math.sqrt(spacing * spacing - 4 * shift * shift) - diameter;
+    const firstSide = seed % 2 ? 1 : -1;
 
-    const rng = mulberry32(seed);
-    const shiftMax = Math.max(0, Math.min(26, (width - diameter * 1.37) / 2 - 4));
-
-    slots.forEach((slot) => {
-      const shift = (rng() - 0.5) * 2 * shiftMax;
+    field.style.setProperty("--stack-gap", `${gap.toFixed(1)}px`);
+    slots.forEach((slot, index) => {
+      const side = index % 2 ? -firstSide : firstSide;
       slot.dataset.baseSize = diameter.toFixed(1);
-      slot.style.setProperty("--size", `${diameter.toFixed(1)}px`);
-      slot.style.setProperty("--shift", `${shift.toFixed(1)}px`);
+      slot.style.setProperty("--shift", `${(side * shift).toFixed(1)}px`);
       slot.style.left = "";
       slot.style.top = "";
     });

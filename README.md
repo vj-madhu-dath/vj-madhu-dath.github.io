@@ -60,6 +60,7 @@ The layout is seeded once per page load, so it stays put while you resize. Refre
 - **Desktop:** hover (or keyboard focus) crowns a bubble. Click opens it.
 - **FAQs:** the crowned app reveals five small FAQ bubbles. Open a question to read its answer.
 - **Touch:** first tap previews, second tap opens. FAQ bubbles open answers; tapping the background or pressing Escape clears the preview.
+- **Small screens (860px and below):** bubbles stack in a scrolling zigzag sized from the screen width. Tapping one expands it to nearly full width, with its FAQs as a list underneath.
 - **Keyboard:** focus reveals the description; Enter opens the app on the first activation.
 - **Reduced motion:** drift and transitions are disabled.
 

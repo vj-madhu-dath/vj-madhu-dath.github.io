@@ -15,7 +15,7 @@
 }
 
 html {
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
@@ -652,34 +652,36 @@ body::after {
   outline-offset: 4px;
 }
 
-.field:not(.is-enhanced) .faq-orbit {
-  position: static;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  justify-items: center;
-  gap: 8px;
-  width: min(100%, 330px);
-  margin: 18px auto 0;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
+@media (min-width: 861px) {
+  .field:not(.is-enhanced) .faq-orbit {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 8px;
+    width: min(100%, 330px);
+    margin: 18px auto 0;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
 
-.field:not(.is-enhanced) .faq-bubble {
-  position: relative;
-  top: auto;
-  left: auto;
-  width: min(100%, 118px);
-  transform: none;
-  opacity: 1;
-}
+  .field:not(.is-enhanced) .faq-bubble {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: min(100%, 118px);
+    transform: none;
+    opacity: 1;
+  }
 
-.field:not(.is-enhanced) .faq-bubble__answer {
-  display: none;
-}
+  .field:not(.is-enhanced) .faq-bubble__answer {
+    display: none;
+  }
 
-.field:not(.is-enhanced) .faq-bubble[open] .faq-bubble__answer {
-  display: block;
+  .field:not(.is-enhanced) .faq-bubble[open] .faq-bubble__answer {
+    display: block;
+  }
 }
 
 /* ---------- king ---------- */
@@ -813,6 +815,13 @@ body::after {
   }
 }
 
+@keyframes open-bubble {
+  from {
+    opacity: 0.6;
+    transform: scale(0.86);
+  }
+}
+
 @keyframes breathe {
   0%,
   100% {
@@ -865,87 +874,201 @@ body::after {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: clamp(24px, 4svh, 40px);
     min-height: 0;
-    padding: clamp(26px, 5svh, 44px) 20px;
+    padding: 30px 16px 44px;
     overflow: clip;
   }
 
   .field:not(.is-enhanced) {
     display: flex;
     flex-direction: column;
+    gap: 28px;
   }
 
-  .bubble-slot[data-drift] {
+  /* The slot is only a column: the bubble keeps its circle, the FAQs flow below it. */
+  .bubble-slot[data-app-card] {
     position: relative;
     top: auto;
     left: auto;
-    transform: translateX(var(--shift, 0px));
+    width: 100%;
+    aspect-ratio: auto;
+    transform: none;
     animation: none;
-    transition: width 0.45s var(--ease), margin-bottom 0.35s ease;
+    pointer-events: none;
+    scroll-margin-top: 20px;
   }
 
-  .bubble-slot.is-king {
-    z-index: 12;
-    margin-bottom: 440px;
+  .bubble-slot .bubble,
+  .bubble-slot .faq-orbit {
+    pointer-events: auto;
   }
 
-  .bubble-slot.is-king:has(.faq-bubble[open]) {
-    margin-bottom: 530px;
+  .bubble-slot + .bubble-slot {
+    margin-top: var(--stack-gap, 28px);
   }
 
-  .faq-orbit {
-    inset: auto;
-    top: calc(100% + 18px);
-    left: 50%;
+  .bubble-slot.is-king + .bubble-slot,
+  .bubble-slot + .bubble-slot.is-king {
+    margin-top: 32px;
+  }
+
+  .bubble,
+  .bubble-slot.is-king .bubble {
+    --lift: 1;
+    left: var(--shift, 0px);
+    width: min(100%, var(--size, 260px));
+    margin: 0 auto;
+  }
+
+  .bubble-slot.is-king .bubble {
+    left: 0;
+    animation: open-bubble 0.45s var(--ease);
+  }
+
+  .field:has(.bubble-slot.is-king) .bubble-slot:not(.is-king) .bubble {
+    --lift: 1;
+    opacity: 0.62;
+  }
+
+  /* ---------- bubble text ---------- */
+
+  .bubble__content {
+    --content-gap: 9px;
+    padding: 0 12% 2%;
+  }
+
+  .bubble__kicker {
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  .bubble__name {
+    font-size: clamp(26px, calc(var(--size, 260px) * 0.122), 38px);
+  }
+
+  .bubble__tagline {
+    max-width: 19ch;
+    font-size: clamp(13.5px, calc(var(--size, 260px) * 0.056), 15px);
+    line-height: 1.4;
+    color: rgba(229, 244, 238, 0.82);
+    text-wrap: balance;
+  }
+
+  .bubble-slot.is-king .bubble__tagline {
+    max-width: none;
+  }
+
+  .bubble__blurb {
+    max-width: 29ch;
+    font-size: clamp(12.5px, calc(var(--size, 260px) * 0.0405), 14px);
+    text-wrap: balance;
+  }
+
+  .bubble__meta {
+    display: none;
+  }
+
+  .bubble__open {
+    margin-top: 12px;
+    padding: 9px 15px;
+    border: 1px solid rgba(var(--rgb), 0.5);
+    border-radius: 999px;
+    background: rgba(var(--rgb), 0.12);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+
+  /* At rest a plus sign marks the bubble as expandable. */
+  .is-enhanced .bubble-slot:not(.is-king) :is(.bubble__more, .bubble__open) {
+    display: none;
+  }
+
+  .is-enhanced .bubble-slot:not(.is-king) .bubble__content::after {
+    content: "+";
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    justify-items: center;
-    align-content: start;
-    gap: 14px;
-    width: min(90vw, 340px);
-    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    margin-top: 12px;
+    border: 1px solid rgba(var(--rgb), 0.5);
+    border-radius: 50%;
+    color: rgb(var(--rgb));
+    font: 300 18px/1 var(--font-sans);
   }
 
+  /* ---------- FAQs as a list ---------- */
+
+  .faq-orbit,
   .bubble-slot.is-king .faq-orbit {
-    transform: translateX(-50%);
+    position: static;
+    display: grid;
+    gap: 8px;
+    width: min(100%, 420px);
+    margin: 20px auto 0;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .is-enhanced .bubble-slot:not(.is-king) .faq-orbit {
+    display: none;
   }
 
   .faq-bubble,
   .bubble-slot.is-king .faq-bubble {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: min(100%, 128px);
+    position: static;
+    width: 100%;
+    aspect-ratio: auto;
+    border-color: rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    background: linear-gradient(100deg, rgba(var(--rgb), 0.17), rgba(var(--rgb), 0.06)), rgba(7, 20, 18, 0.72);
     transform: none;
+    opacity: 1;
   }
 
-  .bubble-slot.is-king .faq-bubble {
-    transform: none;
+  .faq-bubble[open],
+  .bubble-slot.is-king .faq-bubble[open] {
+    border-color: rgba(var(--rgb), 0.5);
   }
 
-  .faq-bubble__answer {
-    top: calc(100% + 8px);
-    width: min(280px, calc(90vw - 20px));
-    font-size: 13px;
-  }
-
-  .faq-bubble:nth-child(odd) .faq-bubble__answer {
-    left: 0;
-    transform: none;
-  }
-
-  .faq-bubble:nth-child(even) .faq-bubble__answer {
-    right: 0;
-    left: auto;
-    transform: none;
+  .faq-bubble::before {
+    display: none;
   }
 
   .faq-bubble > summary {
-    padding: 12%;
-    font-size: clamp(10px, 3.4vw, 12px);
-    line-height: 1.2;
-    overflow-wrap: anywhere;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    height: auto;
+    min-height: 48px;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 15px;
+    line-height: 1.3;
+    text-align: left;
+  }
+
+  .faq-bubble > summary::after {
+    content: "+";
+    flex: none;
+    color: rgb(var(--rgb));
+    font: 300 21px/1 var(--font-sans);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .faq-bubble[open] > summary::after {
+    transform: rotate(45deg);
+  }
+
+  .faq-bubble__answer {
+    position: static;
+    width: auto;
+    padding: 0 20px 16px;
+    border: 0;
+    background: none;
+    font-size: 14.5px;
+    transform: none;
   }
 
   body::after {
@@ -994,13 +1117,19 @@ body::after {
     display: none;
   }
 
+  /* Keep the highlight on the rim, clear of the label. */
+  .bubble__shine:not(.bubble__shine--low) {
+    top: 6%;
+    left: 15%;
+    width: 27%;
+    height: 12%;
+    transform: rotate(-36deg);
+  }
+
   .faq-bubble {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow:
-      inset 0 0 18px rgba(var(--rgb), 0.16),
-      0 12px 24px rgba(0, 0, 0, 0.4),
-      0 0 22px rgba(var(--rgb), 0.14);
+    box-shadow: none;
   }
 
   .faq-bubble > summary span {
@@ -1010,17 +1139,28 @@ body::after {
   .faq-bubble__answer {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.46);
+    box-shadow: none;
   }
 
   .foot {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
   }
 
   .foot__hint {
     text-align: left;
+  }
+
+  .hint--pointer {
+    display: none;
+  }
+
+  .hint--touch {
+    display: inline;
   }
 }
 
@@ -1042,6 +1182,7 @@ body::after {
   }
 
   .bubble,
+  .bubble-slot.is-king .bubble,
   .top,
   .foot {
     animation: none;
